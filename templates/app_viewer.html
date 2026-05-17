@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="app-viewer-layout">
+    <aside class="app-sidebar">
+        {% for a in all_apps %}
+        <div class="sidebar-icon {% if a.slug == app.slug %}active{% endif %}" 
+             onclick="window.location.href='{% url 'app_view' a.slug %}'"
+             title="{{ a.name }}">
+            {% if a.icon %}
+            <img src="{{ a.icon.url }}" alt="{{ a.name }}">
+            {% else %}
+              {% if a.external_url|slice:":11" == "data:emoji/" %}
+                <div class="app-icon-emoji">{{ a.external_url|slice:"11:" }}</div>
+              {% else %}
+                <img
+                  src="https://www.google.com/s2/favicons?sz=128&domain_url={{ a.external_url|default:a.embed_url }}"
+                  alt="{{ a.name }}"
+                  width="36"
+                  height="36"
+                  style="border-radius: 10px; object-fit: contain;"
+                  onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                >
+                <span class="icon-placeholder-small" style="display:none;">
+                  {{ a.name|first|upper }}
+                </span>
+              {% endif %}
+            {% endif %}
+            <span class="tooltip">{{ a.name }}</span>
+        </div>
+        {% endfor %}
+    </aside>
+
+    <div class="app-frame-container">
+        <a href="{% url 'home' %}" class="close-btn" title="На главную">✕</a>
+
+        {% if app.embed_supported %}
+            {% if app.slug == 'calculator' %}
+                <div class="custom-app-wrapper">
+                    <div class="calculator-container">
+                        <div class="calc-display" id="calc-display">0</div>
+                        <div class="calc-buttons">
+                            <button class="calc-btn btn-action" onclick="calcClear()">C</button>
+                            <button class="calc-btn btn-action" onclick="calcAppend('(')">(</button>
+                            <button class="calc-btn btn-action" onclick="calcAppend(')')">)</button>
+                            <button class="calc-btn btn-operator" onclick="calcAppend('/')">÷</button>
+                            
+                            <button class="calc-btn" onclick="calcAppend('7')">7</button>
+                            <button class="calc-btn" onclick="calcAppend('8')">8</button>
+                            <button class="calc-btn" onclick="calcAppend('9')">9</button>
+                            <button class="calc-btn btn-operator" onclick="calcAppend('*')">×</button>
+                            
+                            <button class="calc-btn" onclick="calcAppend('4')">4</button>
+                            <button class="calc-btn" onclick="calcAppend('5')">5</button>
+                            <button class="calc-btn" onclick="calcAppend('6')">6</button>
+                            <button class="calc-btn btn-operator" onclick="calcAppend('-')">-</button>
+                            
+                            <button class="calc-btn" onclick="calcAppend('1')">1</button>
+                            <button class="calc-btn" onclick="calcAppend('2')">2</button>
+                            <button class="calc-btn" onclick="calcAppend('3')">3</button>
+                            <button class="calc-btn btn-operator" onclick="calcAppend('+')">+</button>
+                            
+                            <button class="calc-btn" onclick="calcAppend('0')" style="grid-column: span 2;">0</button>
+                            <button class="calc-btn" onclick="calcAppend('.')">.</button>
+                            <button class="calc-btn btn-equal" onclick="calcCalculate()">=</button>
+                        </div>
+                    </div>
+                </div>
+            {% elif app.slug == 'weather' %}
+                <div class="custom-app-wrapper">
+                    <div class="weather-container">
+                        <h2>Прогноз погоды</h2>
+                        <div class="weather-search">
+                            <input type="text" id="weather-city" placeholder="Введите город (например, Москва)" onkeypress="if(event.key === 'Enter') fetchWeather()">
+                            <button onclick="fetchWeather()">Найти</button>
+                        </div>
+                        <div id="weather-result" class="weather-result hidden">
+                            <h3 id="w-city"></h3>
+                            <div class="w-main">
+                                <img id="w-icon" src="" alt="weather icon">
+                                <span id="w-temp" class="w-temp"></span>
+                            </div>
+                            <p id="w-desc" class="w-desc"></p>
+                            <div class="w-details">
+                                <p>Ощущается как: <span id="w-feels"></span></p>
+                                <p>Влажность: <span id="w-humidity"></span>%</p>
+                                <p>Ветер: <span id="w-wind"></span> м/с</p>
+                            </div>
+                        </div>
+                        <div id="weather-error" class="weather-error hidden"></div>
+                    </div>
+                </div>
+            {% elif app.embed_url %}
+                <iframe src="{{ app.embed_url }}" allowfullscreen sandbox="allow-same-origin allow-scripts allow-popups allow-forms"></iframe>
+            {% else %}
+                <div class="placeholder-screen">
+                    <p>Приложение не настроено (нет URL для встраивания)</p>
+                </div>
+            {% endif %}
+        {% else %}
+            <div class="stub-container">
+              <div class="stub-card">
+                <img
+                  src="https://www.google.com/s2/favicons?sz=128&domain_url={{ app.external_url }}"
+                  alt="{{ app.name }}"
+                  class="stub-icon"
+                >
+                <h2 class="stub-title">{{ app.name }}</h2>
+                <p class="stub-desc">
+                  {{ app.description|default:"Это приложение не поддерживает встраивание в iframe по соображениям безопасности." }}
+                </p>
+                <a href="{{ app.external_url }}" target="_blank" class="stub-btn">
+                  Открыть {{ app.name }} &rarr;
+                </a>
+                <p class="stub-hint">Откроется в новой вкладке</p>
+              </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

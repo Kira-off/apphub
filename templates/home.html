@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="home-container">
+    <div class="app-grid" id="main-app-grid">
+        {% for app in apps %}
+        <div class="app-card" data-name="{{ app.name|lower }}" data-aliases="{{ app.aliases|lower }}" onclick="window.location.href='{% url 'app_view' app.slug %}'">
+            <div class="app-icon">
+                {% if app.icon %}
+                <img src="{{ app.icon.url }}" alt="{{ app.name }}">
+                {% else %}
+                  {% if app.external_url|slice:":11" == "data:emoji/" %}
+                    <div class="app-icon-emoji">{{ app.external_url|slice:"11:" }}</div>
+                  {% else %}
+                    <img
+                      src="https://www.google.com/s2/favicons?sz=128&domain_url={{ app.external_url|default:app.embed_url }}"
+                      alt="{{ app.name }}"
+                      width="56"
+                      height="56"
+                      style="border-radius: 14px; object-fit: contain;"
+                      onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                    >
+                    <span class="icon-placeholder" style="display:none;">
+                      {{ app.name|first|upper }}
+                    </span>
+                  {% endif %}
+                {% endif %}
+            </div>
+            <div class="app-name">{{ app.name }}</div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

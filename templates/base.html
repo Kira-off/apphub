@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AppHub</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    {% if user.is_authenticated %}
+    <nav class="navbar">
+        <div class="navbar-left">
+            <a href="{% url 'home' %}" class="logo">AppHub</a>
+        </div>
+        <div class="navbar-center">
+            <div class="search-container">
+                <input type="text" id="app-search" placeholder="Поиск приложений..." autocomplete="off">
+                <div id="search-results" class="search-results hidden"></div>
+            </div>
+        </div>
+        <div class="navbar-right">
+            <div class="profile-menu">
+                <div class="profile-icon">{{ user.username|make_list|first|upper }}</div>
+                <div class="dropdown-content">
+                    <div class="dropdown-header">{{ user.username }}</div>
+                    <hr>
+                    <a href="{% url 'logout' %}">Выйти</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    {% endif %}
+
+    <main class="main-content {% if not user.is_authenticated %}auth-main{% endif %}">
+        {% block content %}{% endblock %}
+    </main>
+
+    {% load static %}
+    <script>
+        // Передаем URL API в JS
+        const API_APPS_URL = "{% url 'api_apps' %}";
+        const CSRF_TOKEN = "{{ csrf_token }}";
+    </script>
+    <script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>
